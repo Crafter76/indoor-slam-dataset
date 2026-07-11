@@ -1,0 +1,80 @@
+%YAML:1.0
+# ORB-SLAM3 — стерео-инерциальный режим для OAK-D-Lite + Livox Mid-360 стенда
+# Скомпилировать: ORB-SLAM3 v1.0 (2022)
+
+#--------------------------------------------------------------------------------------------
+# Camera Parameters. Adjust for your camera.
+#--------------------------------------------------------------------------------------------
+Camera.type: "PinHole"
+
+# Intrinsics: заменить на результаты калибровки (configs/calibration/left_camera.yaml)
+Camera1.fx: 457.0
+Camera1.fy: 457.0
+Camera1.cx: 320.0
+Camera1.cy: 200.0
+Camera1.k1:  0.0
+Camera1.k2:  0.0
+Camera1.p1:  0.0
+Camera1.p2:  0.0
+Camera1.k3:  0.0
+
+Camera2.fx: 457.0
+Camera2.fy: 457.0
+Camera2.cx: 320.0
+Camera2.cy: 200.0
+Camera2.k1:  0.0
+Camera2.k2:  0.0
+Camera2.p1:  0.0
+Camera2.p2:  0.0
+Camera2.k3:  0.0
+
+Camera.width:  640
+Camera.height: 400
+Camera.fps:    30
+
+# Стерео базовое расстояние × fx
+Camera.bf: 34.275    # baseline 0.075 m × fx 457.0
+
+Camera.RGB: 1
+
+#--------------------------------------------------------------------------------------------
+# IMU Parameters
+#--------------------------------------------------------------------------------------------
+IMU.NoiseGyro:      1.7e-4     # BMI270 datasheet
+IMU.NoiseAcc:       2.0e-3
+IMU.GyroWalk:       1.9393e-5
+IMU.AccWalk:        3.0e-3
+IMU.Frequency:      500
+
+# T_cam_imu: трансформация из IMU в камеру (заменить на результаты калибровки)
+IMU.T_b_c1: !!opencv-matrix
+  rows: 4
+  cols: 4
+  dt: f
+  data: [1, 0, 0, 0,
+         0, 1, 0, 0,
+         0, 0, 1, 0,
+         0, 0, 0, 1]
+
+#--------------------------------------------------------------------------------------------
+# ORB Parameters
+#--------------------------------------------------------------------------------------------
+ORBextractor.nFeatures:  1000
+ORBextractor.scaleFactor: 1.2
+ORBextractor.nLevels:    8
+ORBextractor.iniThFAST:  20
+ORBextractor.minThFAST:  7
+
+#--------------------------------------------------------------------------------------------
+# Viewer Parameters (отключить для headless)
+#--------------------------------------------------------------------------------------------
+Viewer.KeyFrameSize:         0.05
+Viewer.KeyFrameLineWidth:    1
+Viewer.GraphLineWidth:       0.9
+Viewer.PointSize:            2
+Viewer.CameraSize:           0.08
+Viewer.CameraLineWidth:      3
+Viewer.ViewpointX:           0
+Viewer.ViewpointY:           -0.7
+Viewer.ViewpointZ:           -1.8
+Viewer.ViewpointF:           500

@@ -1,0 +1,36 @@
+common:
+    lid_topic:  "/livox/lidar"
+    imu_topic:  "/livox/imu"
+    time_sync_en: false      # PTPv2 синхронизация выполнена аппаратно
+
+preprocess:
+    lidar_type: 6            # Livox Mid-360
+    scan_line:  4
+    scan_rate:  10
+    time_unit:  US           # микросекунды (формат Livox)
+    blind:      0.5          # мёртвая зона 0.5 м
+
+mapping:
+    acc_cov:        0.1
+    gyr_cov:        0.1
+    b_acc_cov:      0.0001
+    b_gyr_cov:      0.0001
+    fov_degree:     360
+    det_range:      60.0
+    extrinsic_est_en: true   # дооценивать экстринсику в полёте
+
+    # Начальная экстринсика лидар → ИИУ (заменить на результаты калибровки)
+    extrinsic_T: [ 0.0, 0.0, 0.0 ]
+    extrinsic_R: [ 1, 0, 0,
+                   0, 1, 0,
+                   0, 0, 1 ]
+
+publish:
+    path_en:       true
+    scan_publish_en: true
+    dense_publish_en: false
+    scan_bodyframe_pub_en: false
+
+pcd_save:
+    pcd_save_en: false
+    interval: -1

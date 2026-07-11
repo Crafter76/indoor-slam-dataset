@@ -1,0 +1,57 @@
+common:
+    lid_topic:    "/livox/lidar"
+    imu_topic:    "/livox/imu"
+    img_topic:    "/oak/left/image"
+    cam_en:       true       # включить визуальный канал
+    time_sync_en: false      # PTPv2 синхронизация выполнена аппаратно
+
+camera:
+    width:  640
+    height: 400
+    # Интринсика (заменить на результаты калибровки left_camera.yaml)
+    fx: 457.0
+    fy: 457.0
+    cx: 320.0
+    cy: 200.0
+    dist: [ 0.0, 0.0, 0.0, 0.0 ]
+
+    # Экстринсика камера → лидар (заменить на lidar_camera_extrinsics.json)
+    T_cl:
+      - [ 1, 0, 0, 0 ]
+      - [ 0, 1, 0, 0 ]
+      - [ 0, 0, 1, 0 ]
+      - [ 0, 0, 0, 1 ]
+
+preprocess:
+    lidar_type: 6            # Livox Mid-360
+    scan_line:  4
+    time_unit:  US
+    blind:      0.5
+
+mapping:
+    acc_cov:        0.1
+    gyr_cov:        0.1
+    b_acc_cov:      0.0001
+    b_gyr_cov:      0.0001
+    fov_degree:     360
+    det_range:      60.0
+    extrinsic_est_en: false  # фиксируем калиброванную экстринсику
+
+    extrinsic_T: [ 0.0, 0.0, 0.0 ]
+    extrinsic_R: [ 1, 0, 0,
+                   0, 1, 0,
+                   0, 0, 1 ]
+
+# Адаптивное взвешивание каналов (ключевая настройка FAST-LIVO2)
+vio:
+    img_en:         true
+    cond_num_thr:   300.0    # порог числа обусловленности для деактивации канала
+    min_feat_count: 20       # мин. число признаков для активации визуального канала
+
+publish:
+    path_en:          true
+    scan_publish_en:  true
+    dense_publish_en: false
+
+pcd_save:
+    pcd_save_en: false
