@@ -1,4 +1,4 @@
-# Indoor SLAM Dataset — Multimodal Benchmark with Controlled Sensor Degradation
+# Indoor SLAM Dataset – Multimodal Benchmark with Controlled Sensor Degradation
 
 [![License: CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 [![ROS2](https://img.shields.io/badge/ROS2-Humble-blue)](https://docs.ros.org/en/humble/)
@@ -16,7 +16,7 @@
 | Параметр | Значение |
 |---|---|
 | Число сессий | 18 (6 сценариев × 3 повтора) |
-| Суммарный объём | ≈ 28 ГБ |
+| Суммарный объем | ≈ 28 ГБ |
 | Длительность сессии | 4–6 мин |
 | Пройденная дистанция | 25–40 м |
 | Точность эталона | ≈ 2 см СКО |
@@ -36,10 +36,10 @@
 
 | № | Сценарий | Деградирующий канал |
 |---|---|---|
-| 1 | Коридор с богатой текстурой | — (базовый) |
+| 1 | Коридор с богатой текстурой | – (базовый) |
 | 2 | Однотонные стены | Визуальный |
 | 3 | Динамические объекты | Визуальный |
-| 4 | Низкая освещённость (5–20 лк) | Визуальный |
+| 4 | Низкая освещенность (5–20 лк) | Визуальный |
 | 5 | Вырожденная геометрия | Лидарный |
 | 6 | Комбинированный | Визуальный + лидарный |
 
@@ -53,6 +53,7 @@ indoor-slam-dataset/
 │   ├── setup_ptp.sh            # Настройка PTPv2 синхронизации
 │   └── record_session.sh       # Запуск записи сессии
 ├── evaluation/             # Оценка алгоритмов
+│   ├── rosbag2_to_tum.py       # Конвертация rosbag2 (MCAP) -> TUM
 │   ├── evaluate_slam.py        # Пакетная оценка ATE/RPE
 │   └── requirements.txt
 ├── comparison/             # Визуализация и сравнение
@@ -75,16 +76,23 @@ pip install -r evaluation/requirements.txt
 # 2. Скачать датасет (ссылка будет добавлена после публикации)
 # wget https://...
 
-# 3. Оценить один алгоритм на одной сессии
+# 3. Извлечь траекторию алгоритма из rosbag2 в формат TUM
+#    (топик по умолчанию /odom; при необходимости укажите свой топик,
+#    см. допущения в шапке rosbag2_to_tum.py)
+python evaluation/rosbag2_to_tum.py \
+  --bag dataset/scene1_textured/scene1_run1/scene1_run1_0.mcap \
+  --topic /odom --out results/orb_slam3/scene1_run1.tum
+
+# 4. Оценить один алгоритм на одной сессии
 python evaluation/evaluate_slam.py \
   --traj results/orb_slam3/scene1_run1.tum \
   --gt   dataset/gt/scene1_run1.tum \
   --algo ORB-SLAM3 --scene 1
 
-# 4. Пакетная оценка всех 54 прогонов
+# 5. Пакетная оценка всех 54 прогонов
 python evaluation/evaluate_slam.py --batch --results-dir results/ --gt-dir dataset/gt/
 
-# 5. Построить все графики
+# 6. Построить все графики
 python comparison/plot_results.py --csv results/summary.csv --out figures/
 ```
 

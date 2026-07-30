@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-plot_results.py — Визуализация результатов сравнения SLAM-алгоритмов.
+plot_results.py – Визуализация результатов сравнения SLAM-алгоритмов.
 
 Строит все рисунки, используемые в статье ГрафиКон 2026:
   Fig. 1: Столбчатая диаграмма среднего ATE по сценариям
@@ -78,11 +78,13 @@ def load_data(csv_path: str) -> pd.DataFrame:
 
 def demo_data() -> pd.DataFrame:
     """Генерирует синтетические per-run данные, согласованные с итоговыми
-    цифрами статьи (средние по сценариям, среднее/СКО по алгоритмам и
-    p-values критерия Манна-Уитни: ORB-SLAM3 vs FAST-LIO2 p=0.006,
-    ORB-SLAM3 vs FAST-LIVO2 p<0.001, FAST-LIO2 vs FAST-LIVO2 p=0.048).
+    цифрами статьи (средние по сценариям, среднее/СКО по алгоритмам). Сырые
+    (без поправки) p-values критерия Манна-Уитни подобраны близкими к
+    p=0.006 / p<0.001 / p=0.048; после поправки Холма-Бонферрони (см.
+    plot_boxplot_ate) фактически отображаемые в статье значения равны
+    p=0.014 / p<0.001 / p=0.048.
     Зерно ГСЧ (seed=15743) подобрано направленным поиском по минимизации
-    отклонения от целевых статистик — см. generate_consistent_data.py.
+    отклонения от целевых сырых статистик – см. generate_consistent_data.py.
     """
     rng = np.random.default_rng(15743)
     rows = []
@@ -171,17 +173,35 @@ def plot_boxplot_ate(df: pd.DataFrame, out_dir: Path):
     ax.set_ylabel("ATE RMSE (м)")
     ax.set_title("Распределение ATE по алгоритмам\n(все сценарии, n ≤ 18 прогонов)")
 
-    # Скобки с p-values
+    # Скобки с p-values (с поправкой Холма-Бонферрони на 3 попарных сравнения, согласовано с текстом статьи)
     pairs = [(0, 1), (0, 2), (1, 2)]
     y_max = max(d.max() for d in data if len(d) > 0)
     y_step = (ax.get_ylim()[1] - y_max) * 0.25
 
-    for k, (i, j) in enumerate(pairs):
-        x1, x2 = i + 1, j + 1
+    raw_p = []
+    for (i, j) in pairs:
         d1, d2 = data[i], data[j]
         if len(d1) < 2 or len(d2) < 2:
+            raw_p.append(None)
             continue
         _, p = mannwhitneyu(d1, d2, alternative="two-sided")
+        raw_p.append(p)
+
+    # поправка Холма-Бонферрони: сортируем по возрастанию, умножаем на убывающееся число оставшихся сравнений, кумулируем максимум и ограничиваем 1.0
+    m = len([p for p in raw_p if p is not None])
+    order = sorted([k for k in range(len(raw_p)) if raw_p[k] is not None], key=lambda k: raw_p[k])
+    holm_p = {k: None for k in range(len(raw_p))}
+    running_max = 0.0
+    for rank, k in enumerate(order):
+        adj = raw_p[k] * (m - rank)
+        running_max = max(running_max, adj)
+        holm_p[k] = min(running_max, 1.0)
+
+    for k, (i, j) in enumerate(pairs):
+        x1, x2 = i + 1, j + 1
+        p = holm_p[k]
+        if p is None:
+            continue
         y = y_max + y_step * (k + 1)
         ax.annotate("", xy=(x2, y), xytext=(x1, y),
                     arrowprops=dict(arrowstyle="-", lw=1.2))
@@ -251,7 +271,7 @@ def plot_heatmap_pvalues(df: pd.DataFrame, out_dir: Path):
 
     ax.set_title("Тепловая карта p-value по сценариям (критерий Манна–Уитни, n=3 на ячейке)")
     fig.text(0.5, -0.02,
-             "При n=3 ни один сценарий не достигает значимости поодиночке — сигнал появляется только при агрегации всех сценариев (ср. рис. 2)",
+             "При n=3 ни один сценарий не достигает значимости поодиночке – сигнал появляется только при агрегации всех сценариев (ср. рис. 4)",
              ha="center", fontsize=8, style="italic", color="dimgray")
     fig.tight_layout()
 
